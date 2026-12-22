@@ -1,0 +1,566 @@
+﻿comment_id,new_count,old_count,your_count,your_notes,names_listed,regulations_gov
+EEOC-2026-0034-0919,2,1,2,This is accurate though the names_list field only correctly added David Robinson's surname and not Esther's surname (which is also Robinson),"1. David A. Robinson
+2. Esther",https://www.regulations.gov/comment/EEOC-2026-0034-0919
+EEOC-2026-0034-1163,30,90,29,"The list of cosigners is off by 1 because it included the context from the header as an individual in names_list ""29 scholars and policy analysts [org]"".","1. 29 scholars and policy analysts [org]
+2. Algernon Austin, Ph.D.
+3. M. V. Lee Badgett, Ph.D.
+4. Kate Bahn, Ph.D.
+5. Dean Baker, Ph.D.
+6. Marc Bendick, Jr., Ph.D.
+7. Charles Betsey, Ph.D.
+8. William T. Bielby, Ph.D.
+9. Lauren E. Brown, Ph.D.
+10. Reginald Byron, Ph.D.
+11. William Darity Jr., Ph.D.
+12. Nancy DiTomaso, MS, Ph.D.
+13. Mary Lou Egan, MBA, Ph.D.
+14. Jennifer Glass, Ph.D.
+15. Mary E. Guy, Ph.D.
+16. Heidi Hartmann, Ph.D.
+17. Rosemary Hays-Thomas, Ph.D.
+18. Ariane Hegewissch, M. Phil.
+19. Elizabeth Hirsh, Ph.D.
+20. Harry J. Holzer, Ph.D.
+21. Janice Fanning Madden, Ph.D.
+22. Michael Meeropol, Ph.D.
+23. Yolanda Mendoza, MA
+24. Joya Misra, Ph.D.
+25. David Neumark, Ph.D.
+26. Norma M. Riccucci, Ph.D.
+27. Vincent Roscigno, Ph.D.
+28. Gregory D. Squires, Ph.D.
+29. Robin Stryker, Ph.D.
+30. Valerie R. Wilson, Ph.D.",https://www.regulations.gov/comment/EEOC-2026-0034-1163
+EEOC-2026-0034-2135,45,63,45,Accurate,"1. Sharla Alegria
+2. Michael Ash
+3. M. V. Lee Badgett
+4. Amanda K. Baumle
+5. Marc Bendick, Jr.
+6. William T. Bielby
+7. Steven Boutcher
+8. Reginald Byron
+9. Youngjoo Cha
+10. Siwei Cheng
+11. Philip N. Cohen
+12. Daniel B. Cornfield
+13. Shelley Correll
+14. William Darity Jr.
+15. Frank Dobbin
+16. Wen Fan
+17. John-Paul Ferguson
+18. Mary Graham
+19. Elizabeth Hirsh
+20. Matt L. Huffman
+21. Valerie H. Hunt
+22. Arne Kalleberg
+23. Alexandra Kalev
+24. Erin L. Kelly
+25. Jasmine Kerrissey
+26. Julie Kmec
+27. Carly Knight
+28. Edo Navot
+29. Amalia Miller
+30. Eunmi Mun
+31. Robert L. Nelson
+32. Joya Misra
+33. Jessica Pearlman
+34. David S. Pedulla
+35. Lincoln Quillian
+36. Vincent Roscigno
+37. Daniel Schrage
+38. Sheryl Skaggs
+39. Gregory D. Squires
+40. Kevin Stainback
+41. Robin Stryker
+42. Donald Tomaskovic-Devey
+43. Laurel Smith-Doerr
+44. Adia Harvey Wingfield
+45. Jake Rosenfeld",https://www.regulations.gov/comment/EEOC-2026-0034-2135
+EEOC-2026-0034-2138,3,4,3,Accurate,"1. Kim Borman
+2. Cathy Minehan
+3. Evelyn Murphy",https://www.regulations.gov/comment/EEOC-2026-0034-2138
+EEOC-2026-0034-2303,2,3,2,Accurate,"1. Ryan Micozzi, Esq.
+2. Henry Bishop",https://www.regulations.gov/comment/EEOC-2026-0034-2303
+EEOC-2026-0034-2314,5,5,5,Accurate. This is a good example of an organizational co-signed letter.,"1. National Council of Asian Pacific Americans (NCAPA) [org]
+2. Asian Americans Advancing Justice - AAJC [org]
+3. Empowering Pacific Islander Communities (EPIC) [org]
+4. National Asian Pacific American Women’s Forum (NAPAWF) [org]
+5. Stop AAPI Hate [org]",https://www.regulations.gov/comment/EEOC-2026-0034-2314
+EEOC-2026-0034-2426,2,2,2,Accurate,"1. John Streur
+2. Amy Orr",https://www.regulations.gov/comment/EEOC-2026-0034-2426
+EEOC-2026-0034-2428,2,2,2,"Accurate, this is a duplicate of comment  EEOC-2026-0034-2426. The model correctly counted this separately though.","1. John Streur
+2. Amy Orr",https://www.regulations.gov/comment/EEOC-2026-0034-2428
+EEOC-2026-0034-2433,3,3,2,"The organizations are correctly listed and captured from the context of the letter rathat than by the signatory line but the individual submitting the comment is only submitting on behalf of one of the organizations - thus, Ashley Westby should be considered part of NELA and not counted.","1. National Employment Lawyers Association [org]
+2. National Institute for Workers' Rights [org]
+3. Ashley Westby",https://www.regulations.gov/comment/EEOC-2026-0034-2433
+EEOC-2026-0034-2446,119,5,118,"Similar to the analysis of comment EEOC-2026-0034-1163, the  list of cosigners is off by 1 because it included the context from the header as an individual in names_list ""118 Scholars of Labor, Employment, and Civil Rights Law and the Social Sciences of Law & Inequality [org]]"".","1. 118 Scholars of Labor, Employment, and Civil Rights Law and the Social Sciences of Law & Inequality [org]
+2. Stacy Hawkins, Esq.
+3. Shirley Lin, Esq.
+4. Andrea J. Johnson, Esq.
+5. Kathryn Abrams
+6. Beena Ahmad
+7. Angela A. Allen-Bell
+8. Angela Aneiros
+9. William D. Araiza
+10. Rachel Arnow-Richman
+11. Bridgette Baldwin
+12. Theresa Beiner
+13. Stephanie Bornstein
+14. Margaret Bowman
+15. Andrea J. Boyack
+16. Deborah Brake
+17. Khiara M. Bridges
+18. Chaz D. Brooks
+19. Kevin Brown
+20. Colleen Campbell
+21. Kacie Candela
+22. Susan Carle
+23. Leonore F. Carpenter
+24. William M. Carter Jr.
+25. Chris Chambers Goodman
+26. Jesse Cheng
+27. Nancy Chi Cantalupo
+28. Jeremiah Chin
+29. Carol L. Chomsky
+30. Elena L. Cohen
+31. Rose Cuison-Villazor
+32. Ande Davis
+33. Constance de la Vega
+34. Angela Dean
+35. Doron Dorfman
+36. Margaret B. Drew
+37. Michael C. Duff
+38. Angelique EagleWoman
+39. Andrew Elmore
+40. Jonathan Feingold
+41. Rebecca Flanagan
+42. Kim Forde-Mazrui
+43. Charlotte Garden
+44. Thalia González
+45. Neil Gotanda
+46. David Glasgow
+47. Marc-Tizoc González
+48. Llezlie L. Green
+49. Michael Z. Green
+50. D. Wendy Greene
+51. Madeleine Gyory
+52. Ehteshamul Haque
+53. Angela P. Harris
+54. Cheryl I. Harris
+55. Danielle Kie Hart
+56. L. Camille Hebert
+57. Susan N. Herman
+58. Tanya Hernandez
+59. Kathy Hessler
+60. Regina L. Hillman
+61. Ata Hindi
+62. Jeremiah Ho
+63. Ann C. Hodges
+64. Emily Houh
+65. Elizabeth Iglesias
+66. Brandy L. Johnson
+67. Thomas W. Joo
+68. Jerry Kang
+69. Margo Kaplan
+70. Marcy L. Karin
+71. Timothy Kaufman-Osborn
+72. Alia Al-Khatib
+73. Pauline T. Kim
+74. Rachael Kohl
+75. Issa Kohler-Hausmann
+76. Kenneth Kowalski
+77. Renée M. Landers
+78. Cynthia Lee
+79. Lawrence C. Levine
+80. Ariana Levinson
+81. Orly Lobel
+82. Beth Lyon
+83. Pedro A. Malavet
+84. Wendy Mariner
+85. Marcia L. McCormick
+86. Elizabeth Y. McCuskey
+87. Teri McMurtry-Chubb
+88. M. Isabel Medina
+89. Nazune Menka
+90. Carlin Meyer
+91. Joy Milligan
+92. Jessica Moeller
+93. Margaret Montoya
+94. Jennifer Moore
+95. Liam Murphy
+96. David B. Oppenheimer
+97. Huyen Pham
+98. Nicole Buonocore Porter
+99. Dara E. Purvis
+100. Lynne H. Rambo
+101. Vernellia Randall
+102. Sarah Ricks
+103. Dean C. Rowan
+104. Joan Schaffner
+105. Elizabeth M. Schneider
+106. Sean Scott
+107. Kathleen Tarr
+108. Kristen Tiscione
+109. Michael R. Ulrich
+110. Gloria Valencia-Weber
+111. Rachel Van Cleave
+112. Kyle C. Velte
+113. J.H. Verkerke
+114. Anna M. Vick
+115. Marley S. Weiss
+116. Deborah Widiss
+117. Kenji Yoshino
+118. Noah D. Zatz
+119. Margaret H. Zhang",https://www.regulations.gov/comment/EEOC-2026-0034-2446
+EEOC-2026-0034-2464,6,1,1,The old count was correct. The comment was only submitted by the Capitol Accountability Project. The other named entites caught were the submitting individual (Ashun Powell) and then other entities that were listed as part of the supplemental information that the commenter was contributing to the docket (not co-signers).,"1. Capitol Accountability Project [org]
+2. Ahsun Powell
+3. Ella Hushagen
+4. Daniel Food Ent., Inc. [org]
+5. Vallarta Food Ent., Inc. [org]
+6. Gonzalez Food Ent., Inc. [org]",https://www.regulations.gov/comment/EEOC-2026-0034-2464
+EEOC-2026-0034-2465,22,45,22,Accurate,"1. CATHERINE L. HANAWAY
+2. STEVE MARSHALL
+3. TIM GRIFFIN
+4. JAMES UTHMEIER
+5. CHRIS CARR
+6. RAÚL R. LABRADOR
+7. TODD ROKITA
+8. BRENNA BIRD
+9. KRIS W. KOBACH
+10. RUSSELL COLEMAN
+11. LIZ MURRILL
+12. LYNN FITCH
+13. AUSTIN KNUDSEN
+14. MIKE HILGERS
+15. ANDREW WRIGLEY
+16. ANDY WILSON
+17. ALAN WILSON
+18. MARTY JACKLEY
+19. JONATHAN SKRMETTI
+20. KEN PAXTON
+21. DEREK BROWN
+22. JOHN B. McCUSKEY",https://www.regulations.gov/comment/EEOC-2026-0034-2465
+EEOC-2026-0034-2501,3,3,3,Accurate,"1. Samuel R. Bagenstos
+2. Margo Schlanger
+3. Paul M. Smith",https://www.regulations.gov/comment/EEOC-2026-0034-2501
+EEOC-2026-0034-2503,11,18,11,"This is accurate and the tool even caught that ""Natural Investments"" was listed twice and only counted it once. Nice!","1. The US Sustainable Investment Forum [org]
+2. Natural Investments [org]
+3. Clean Yield Asset Management [org]
+4. Freedom Economy Business Association [org]
+5. Green America [org]
+6. Newground Social Investment [org]
+7. NorthFork Advisors [org]
+8. Stance Capital [org]
+9. Terra Alpha Investments [org]
+10. Transformative Wealth Management [org]
+11. Veris Wealth Partners [org]",https://www.regulations.gov/comment/EEOC-2026-0034-2503
+EEOC-2026-0034-2515,45,1,22,The model double-counted the states attorneys general along with the states and then also added some additional that were not co-signatories. This is an area the model needs to improve on. ,"1. Attorneys General of Illinois, New York, Virginia, Washington, Arizona, California, Colorado, Connecticut, Delaware, the District of Columbia, Hawaiʻi, Maine, Maryland, Massachusetts, Michigan, Minnesota, Nevada, New Jersey, New Mexico, Oregon, Rhode Island, and Vermont [org]
+2. Illinois [org]
+3. New York [org]
+4. Virginia [org]
+5. Washington [org]
+6. Arizona [org]
+7. California [org]
+8. Colorado [org]
+9. Connecticut [org]
+10. Delaware [org]
+11. the District of Columbia [org]
+12. Hawaiʻi [org]
+13. Maine [org]
+14. Maryland [org]
+15. Massachusetts [org]
+16. Michigan [org]
+17. Minnesota [org]
+18. Nevada [org]
+19. New Jersey [org]
+20. New Mexico [org]
+21. Oregon [org]
+22. Rhode Island [org]
+23. Vermont [org]
+24. KWAME RAOUL
+25. LETITIA JAMES
+26. JAY JONES
+27. NICHOLAS W. BROWN
+28. KRIS K. MAYES
+29. ROB BONTA
+30. PHILIP J. WEISER
+31. WILLIAM TONG
+32. KATHLEEN JENNINGS
+33. BRIAN L. SCHWALB
+34. ANNE E. LOPEZ
+35. AARON M. FREY
+36. ANTHONY G. BROWN
+37. ANDREA JOY CAMPBELL
+38. DANA NESSEL
+39. KEITH ELLISON
+40. AARON D. FORD
+41. JENNIFER DAVENPORT
+42. RAÚL TORRES
+43. DAN RAYFIELD
+44. PETER NERONHA
+45. CHARITY R. CLARK",https://www.regulations.gov/comment/EEOC-2026-0034-2515
+EEOC-2026-0034-2522,9,32,9,Accurate,"1. Elizabeth Fox-Solomon
+2. Jim Bennett
+3. Jason Rosensweig
+4. Cleveland L. Horton II
+5. John E. Johnson Jr.
+6. Rebecca Lucero
+7. Yoland N. Melville
+8. Denise Miranda
+9. Christina Stephenson",https://www.regulations.gov/comment/EEOC-2026-0034-2522
+EEOC-2026-0034-2531,2,6,2,Accurate,"1. Inez Feltscher Stepman
+2. Beth Parlato",https://www.regulations.gov/comment/EEOC-2026-0034-2531
+EEOC-2026-0034-2535,34,30,31,"This inaccurately double-counted some organizations (like ERA and Equal Rights Advocates, which is the same entity). The model appears to have inferred ERA from the context while getting the full org name from the signatory line.","1. National Partnership for Women & Families [org]
+2. National Women’s Law Center [org]
+3. Equal Rights Advocates [org]
+4. NPWF [org]
+5. NWLC [org]
+6. ERA [org]
+7. Actors' Equity Association [org]
+8. American Association of People with Disabilities [org]
+9. American Pride Rises [org]
+10. Center for Law and Social Policy (CLASP) [org]
+11. Chicago Women in Trades [org]
+12. Child Care Law Center [org]
+13. Clearinghouse on Women's Issues [org]
+14. Coalition on Human Needs [org]
+15. Equal Pay Today [org]
+16. Equality California [org]
+17. Feminist Majority Foundation [org]
+18. Institute for Women's Policy Research [org]
+19. International Native Women in Trades [org]
+20. Justice for Migrant Women [org]
+21. League of United Latin American Citizens (LULAC) [org]
+22. Legal Aid at Work [org]
+23. MANA, A National Latina Organization [org]
+24. MomsRising [org]
+25. National Coalition on Black Civic Participation and Black Women's Roundtable [org]
+26. National Employment Law Project [org]
+27. National Organization for Women [org]
+28. National Urban League [org]
+29. Parent Voices CA [org]
+30. PowHer New York [org]
+31. Reproductive Freedom for All [org]
+32. The Leadership Conference for Civil and Human Rights [org]
+33. Women Employed [org]
+34. WorkLife Law [org]",https://www.regulations.gov/comment/EEOC-2026-0034-2535
+EEOC-2026-0034-2552,9,8,9,Accurate,"1. The City of New York [org]
+2. City of Beaverton, Oregon [org]
+3. City of Chicago, Illinois [org]
+4. City of Evanston, Illinois [org]
+5. Office of the City Attorney of Oakland, California [org]
+6. City of Portland, Oregon [org]
+7. City of San Diego, California [org]
+8. County of Santa Clara, California [org]
+9. City of Seattle, Washington [org]",https://www.regulations.gov/comment/EEOC-2026-0034-2552
+EEOC-2026-0034-2560,50,50,49,"The model incorrectly listed ""the undersigned organizations"".","1. The Legal Defense Fund [org]
+2. the Lawyers’ Committee for Civil Rights Under Law [org]
+3. The Leadership Conference on Civil and Human Rights [org]
+4. the undersigned organizations [org]
+5. Actors' Equity Association [org]
+6. AFT [org]
+7. American Association of University Women (AAUW) [org]
+8. American Pride Rises [org]
+9. Asian American Legal Defense and Education Fund (AALDEF) [org]
+10. Asian Americans Advancing Justice-AAJC [org]
+11. Association of Public Data Users [org]
+12. Center for Law and Social Policy (CLASP) [org]
+13. Coalition on Human Needs [org]
+14. Empowering Pacific Islander Communities (EPIC) [org]
+15. Environmental & Climate Justice Initiative, NYU School of Law (which is not purporting to represent NYU or NYU School of Law) [org]
+16. Equal Justice Society [org]
+17. Equal Rights Advocates [org]
+18. Equality California [org]
+19. Family Voices NJ [org]
+20. Funders' Committee for Civic Participation (FCCP) [org]
+21. Hispanic Federation [org]
+22. Institute for Women's Policy Research [org]
+23. Joint Center for Political and Economic Studies [org]
+24. Labor Council for Latin American Advancement (LCLAA) [org]
+25. Lambda Legal [org]
+26. LatinoJustice PRLDEF [org]
+27. League of United Latin American Citizens (LULAC) [org]
+28. MANA, A National Latina Organization [org]
+29. National Association of Social Workers [org]
+30. National Coalition for Asian Pacific American Community Development (National CAPACD) [org]
+31. National Coalition on Black Civic Participation [org]
+32. National Community Reinvestment Coalition [org]
+33. National Consumer Law Center, on behalf of its low-income clients [org]
+34. National Council of Asian Pacific Americans (NCAPA) [org]
+35. National Education Association [org]
+36. National Fair Housing Alliance [org]
+37. National Network for Arab American Communities (NNAAC) [org]
+38. National Organization for Women [org]
+39. National Partnership for Women & Families [org]
+40. National PLACE [org]
+41. National Urban League [org]
+42. Open to All [org]
+43. PFLAG National [org]
+44. Secular Student Alliance [org]
+45. Service Employees International Union (SEIU) [org]
+46. Silver State Equality [org]
+47. SPAN Parent Advocacy Network [org]
+48. The Sikh Coalition [org]
+49. UNITE HERE International Union [org]
+50. Women Employed [org]",https://www.regulations.gov/comment/EEOC-2026-0034-2560
+EEOC-2026-0034-2568,124,134,124,Accurate. This is a good example of how letters submtted by members of a legislative body would appear and need to be coded.,"1. Lisa Blunt Rochester
+2. Teresa Leger Fernández
+3. Yvette D. Clarke
+4. Adriano Espaillat
+5. Grace Meng
+6. Mark Takano
+7. Jerrold Nadler
+8. Ro Khanna
+9. Nancy Pelosi
+10. Jamie Raskin
+11. Judy Chu
+12. Kevin Mullin
+13. Nanette Diaz Barragán
+14. Dan Goldman
+15. Eleanor Holmes Norton
+16. Sydney Kamlager-Dove
+17. Janelle S. Bynum
+18. Delia C. Ramirez
+19. Summer L. Lee
+20. Danny K. Davis
+21. Rashida Tlaib
+22. Melanie Stansbury
+23. LaMonica McIver
+24. Sarah Elfreth
+25. Julie Johnson
+26. Joyce Beatty
+27. Lateefah Simon
+28. Emanuel Cleaver, II
+29. Marilyn Strickland
+30. Terri A. Sewell
+31. Gwen S. Moore
+32. Ritchie Torres
+33. Henry C. ""Hank"" Johnson, Jr.
+34. Mary Gay Scanlon
+35. Analilia Mejia
+36. Mike Quigley
+37. Paul D. Tonko
+38. Shontel M. Brown
+39. Nikema Williams
+40. Jahana Hayes
+41. Adelita S. Grijalva
+42. Andrea Salinas
+43. Edward J. Markey
+44. Maxwell Alejandro Frost
+45. Doris Matsui
+46. Troy A. Carter, Sr.
+47. Maxine Waters
+48. Angela D. Alsobrooks
+49. Veronica Escobar
+50. Julia Brownley
+51. Brendan F. Boyle
+52. Suzanne Bonamici
+53. Kirsten Gillibrand
+54. Dina Titus
+55. Madeleine Dean
+56. André Carson
+57. Jan Schakowsky
+58. Nikki Budzinski
+59. Deborah K. Ross
+60. Glenn F. Ivey
+61. Jennifer L. McClellan
+62. Jonathan L. Jackson
+63. Raja Krishnamoorthi
+64. Sarah McBride
+65. Jasmine Crockett
+66. Dave Min
+67. Jared Huffman
+68. Val Hoyle
+69. Frederica S. Wilson
+70. Brittany Pettersen
+71. Robin L. Kelly
+72. J. Luis Correa
+73. Maxine Dexter, M.D.
+74. Sylvia R. Garcia
+75. Jill Tokuda
+76. Lois Frankel
+77. Wesley Bell
+78. Debbie Dingell
+79. Chris Van Hollen
+80. Gilbert Ray Cisneros, Jr.
+81. Suzan K. DelBene
+82. Mike Thompson
+83. Bernard Sanders
+84. Suhas Subramanyam
+85. Haley M. Stevens
+86. Adam B. Schiff
+87. Brad Sherman
+88. Mark DeSaulnier
+89. Donald S. Beyer Jr.
+90. Robert C. ""Bobby"" Scott
+91. Laura Friedman
+92. Becca Balint
+93. Chellie Pingree
+94. Joseph D. Morelle
+95. Nellie Pou
+96. April McClain Delaney
+97. Alma S. Adams, Ph.D.
+98. Nydia M. Velázquez
+99. Chrissy Houlahan
+100. Valerie P. Foushee
+101. Juan Vargas
+102. Ted W. Lieu
+103. Ilhan Omar
+104. Seth Moulton
+105. Bennie G. Thompson
+106. Gabe Amo
+107. Kelly Morrison
+108. Debbie Wasserman Schultz
+109. Dwight Evans
+110. Alexandria Ocasio-Cortez
+111. Luz M. Rivas
+112. Robert Garcia
+113. Norma J. Torres
+114. Salud Carbajal
+115. Lori Trahan
+116. Stephen F. Lynch
+117. Kweisi Mfume
+118. Lauren Underwood
+119. Lucy McBath
+120. Jeanne Shaheen
+121. Patty Murray
+122. Pramila Jayapal
+123. Hillary J. Scholten
+124. Emily Randall",https://www.regulations.gov/comment/EEOC-2026-0034-2568
+EEOC-2026-0034-2572,3,3,3,Accurate,"1. Jamie Bonham
+2. Hasina Razafimahefa
+3. Lucia Lopez",https://www.regulations.gov/comment/EEOC-2026-0034-2572
+EEOC-2026-0034-2576,3,2,2,The model double-counted Rachel Morrison.,"1. Rachel Morrison
+2. Jamie Bryan Hall
+3. Rachel N. Morrison",https://www.regulations.gov/comment/EEOC-2026-0034-2576
+USBC-2026-0628-0953,10,11,10,Accurate,"1. Arab American Institute [org]
+2. Asian Americans Advancing Justice | AAJC [org]
+3. Association of Population Centers [org]
+4. Association of Public Data Users [org]
+5. The Census Project [org]
+6. Coalition on Human Needs [org]
+7. Movement Advancement Project [org]
+8. NALEO Educational Fund [org]
+9. National Redistricting Foundation [org]
+10. Population Association of America [org]",https://www.regulations.gov/comment/USBC-2026-0628-0953
+USBC-2026-0628-5759,21,43,21,"Accurate. Unlike its analysis of EEOC-2026-0034-2515, the model did not double-count states and states attorney's general.","1. Keith Ellison
+2. Rob Bonta
+3. Jennifer Davenport
+4. Letitia James
+5. Philip J. Weiser
+6. Willian Tong
+7. Kathleen Jennings
+8. Brian L. Schwalb
+9. Anne E. Lopez
+10. Kwame Raoul
+11. Aaron M. Frey
+12. Anthony G. Brown
+13. Andrea J. Campbell
+14. Dana Nessel
+15. Aaron D. Ford
+16. Jeff Jackson
+17. Dan Rayfield
+18. Peter Neronha
+19. Jay Jones
+20. Charity R. Clark
+21. Nick Brown",https://www.regulations.gov/comment/USBC-2026-0628-5759

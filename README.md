@@ -292,3 +292,45 @@ their campaign instead.
   until they disappear (the default of 200 is a starting point, not a rule).
 - The subspace is fit on distinct texts weighted by the square root of their copies, so one huge
   campaign neither owns every axis nor drops out of the subspace.
+
+## Counting co-signers (standalone)
+
+`count_cosigners.py` prints a best guess at the number of co-signers on one comment: 0 for a single
+author or an unsigned comment, otherwise the number of signing people and organizations. It takes
+`.pdf`, `.docx`, plain text, or `-` for standard input, and imports nothing else from this repository.
+It does not replace the pipeline's `cosigner_span` pass, which counts a single author as 1.
+
+```bash
+python count_cosigners.py letter.pdf
+python count_cosigners.py letter.docx --model gpt-5.4-mini
+python count_cosigners.py - < comment.txt
+```
+
+From Python: `from count_cosigners import count_cosigners`. A language model lists the signatories
+(through LiteLLM; `OPENAI_API_KEY` by default), and the script checks each name against the text,
+merges repeats and counts. Legacy `.doc` is not supported, and a signature pasted as an image onto a
+page that also has text is not read.
+
+### Hand-coded check
+
+- `cosigner_eval/human_coding.csv`: the review sheet as coded by hand on 2026-12-22. `your_count` and
+  `your_notes` are the human coding. `new_count` and `names_listed` are the script's first version;
+  `old_count` is the pipeline's `cosigner_count`. Two entries (`EEOC-2026-0034-2138`, 4 to 3, and
+  `EEOC-2026-0034-2560`, 50 to 49) were corrected by the coder after being queried.
+- `cosigner_eval/results.csv`: one run of the revised script on the same comments.
+- `cosigner_eval/score.py`: reruns the comparison and overwrites `results.csv`. It needs each
+  regulation's local `full_run.parquet` and an API key.
+
+The sample is the 25 comments the pipeline had flagged as co-signed (23 from EEOC-2026-0034, 2 from
+USBC-2026-0628). A count of 0 and a count of 1 both mean a single author.
+
+| Method | Exact matches with the human count |
+|---|---|
+| Pipeline `cosigner_count` | 7 of 25 |
+| First version of the script | 17 of 25 |
+| Revised script (`gpt-5.4-mini`) | 23 or 24 of 25 across runs |
+
+- The script was revised using the notes on these same 25 comments, so this overstates how well it
+  will do on new ones. An independent figure needs comments it was not tuned on.
+- Unflagged comments were not sampled, so this says nothing about co-signed letters the pipeline missed.
+- Model output varies between runs, most on long letters with footnotes or exhibits.
