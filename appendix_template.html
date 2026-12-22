@@ -118,10 +118,12 @@
         <h2>{{ q.title }}</h2>
         {% if q.pilot %}<p class="warn">Pilot run: only a random sample of the matching texts was read, so counts are partial.</p>{% endif %}
         {% if q.stats.failed_calls %}<p class="warn">{{ q.stats.failed_calls }} call(s) failed and are missing from this answer. Re-run to retry them.</p>{% endif %}
+        {% if q.stats.units_over_max_chunks %}<p class="warn">{{ q.stats.units_over_max_chunks }} long text(s) were only partly read (over max_chunks), so anything after that point is missing. Raise max_chunks to read them whole.</p>{% endif %}
         {% if q.stats.synthesis_failed %}<p class="warn">The write-up step failed; the grouped evidence below is complete but has no narrative.</p>{% endif %}
 
         {% if q.kind != 'state_map' %}<details><summary>Instruction used</summary><pre class="instruction">{{ q.instruction }}</pre></details>{% endif %}
 
+        {% if q.kind in ('summary', 'findings') and not q.stats.synthesis_failed and q.groups %}<p class="warn">The write-up below is AI-written and its figures are not checked. Check any number against the quotes and comments before using it.</p>{% endif %}
         <div class="answer">{% for p in q.answer %}<p>{{ p }}</p>{% endfor %}</div>
 
         <div class="tiles">

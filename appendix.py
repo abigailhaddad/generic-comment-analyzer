@@ -142,7 +142,7 @@ US_STATE_NAMES = {
     'PR': 'Puerto Rico', 'GU': 'Guam', 'VI': 'U.S. Virgin Islands', 'AS': 'American Samoa',
 }
 QUESTION_KEYS = {'id', 'title', 'kind', 'scope', 'instruction', 'prefilter', 'hints', 'chunk_policy', 'salvage',
-                 'roles', 'keep_roles', 'map_model', 'reduce_model', 'max_chars', 'max_chunks', 'max_themes'}
+                 'roles', 'keep_roles', 'map_model', 'reduce_model', 'max_chars', 'max_chunks', 'max_themes', 'workers'}
 FIELD_SKIP = {'stances'}   # handled as tags, not as a text field
 UNSELECTIVE_SHARE = 0.35   # a plan signal that matches more than this share of the texts is not narrowing anything
 LIST_MERGE_BATCH = 150     # smaller than themes: the model checks names pairwise, and attention drops over long lists
@@ -729,7 +729,7 @@ def plan_question(q: dict, units: List[Unit], regulation: str, cache: Cache, lim
     qe = {**q, 'hints': q.get('hints') or salvage.get('hints') or []}
 
     tasks: List[Task] = []
-    truncated = 0
+    truncated = capped = 0
     for u in pool:
         # 'auto': send only keyword-bearing chunks when the unit matched on keywords; a unit that matched only
         # on a pipeline signal or entity type has no keyword to anchor on (a signature can sit anywhere), so it
@@ -739,6 +739,7 @@ def plan_question(q: dict, units: List[Unit], regulation: str, cache: Cache, lim
             policy = 'matching' if keyword_hit(u, pf) else 'all'
         chunks, left_out = select_chunks(u.text, q['max_chars'], pf.keywords, policy, q['max_chunks'])
         truncated += 1 if left_out else 0
+        capped += len(select_chunks(u.text, q['max_chars'], pf.keywords, policy, 0)[0]) > len(chunks)
         for i, c in enumerate(chunks, 1):
             msgs = build_messages(qe, regulation, u, i, len(chunks), c)
             key = short_hash(str(PROMPT_VERSION), q['map_model'], map_schema(q).__name__, json.dumps(msgs, sort_keys=True))
@@ -765,7 +766,7 @@ def plan_question(q: dict, units: List[Unit], regulation: str, cache: Cache, lim
             'units_in_scope': len(units), 'comments_in_scope': sum(u.weight for u in units),
             'units_matched': len(matched), 'comments_matched': sum(u.weight for u in matched),
             'units_sent': len(pool), 'chunks': len(tasks), 'cached_chunks': len(tasks) - len(uncached),
-            'units_with_chunks_left_out': truncated,
+            'units_with_chunks_left_out': truncated, 'units_over_max_chunks': capped,
             'est_input_tokens': est(tasks), 'est_input_tokens_uncached': est(uncached),
         },
     }

@@ -1006,13 +1006,12 @@ def detect_campaigns(comments: List[Dict[str, Any]], threshold: float = 0.45, mi
 
     By default a comment that falls in more than one raw cluster is given to
     whichever cluster is processed last (the smaller one, since clusters are sorted
-    by size), and every member's `campaign_size` is the raw cluster's length, which
-    counts members that ended up elsewhere. `resolve_overlaps` (config:
+    by size). `campaign_size` is the number of comments the campaign really ends up
+    with, so it can be below `min_campaign_size`. `resolve_overlaps` (config:
     campaigns.resolve_overlaps, default off) instead gives such a comment to the
-    cluster whose canonical text it matches best word-for-word, uses latent-semantic
-    similarity (lsa_similarity.py, `lsa_k` dimensions) only to break near-ties, and
-    sets `campaign_size` to the number of comments the campaign really ends up
-    with. campaign_id is unchanged either way: it is still derived from the
+    cluster whose canonical text it matches best word-for-word, and uses latent-
+    semantic similarity (lsa_similarity.py, `lsa_k` dimensions) only to break
+    near-ties. campaign_id is unchanged either way: it is still derived from the
     cluster's canonical text. See _resolve_cluster_overlaps().
     """
     from datasketch import MinHash, MinHashLSH
@@ -1105,29 +1104,28 @@ def detect_campaigns(comments: List[Dict[str, Any]], threshold: float = 0.45, mi
         # (12 hex digits) so it round-trips through JS's 53-bit-safe integers
         # in generate_report.py's embedded JSON.
         campaign_id = int(hashlib.sha1(normalize(canonical_text).encode('utf-8')).hexdigest()[:12], 16)
-        if campaign_id in seen_ids and seen_ids[campaign_id] != canonical_text:
+        if seen_ids.setdefault(campaign_id, normalize(canonical_text)) != normalize(canonical_text):
             logger.warning(f"campaign_id hash collision between two different canonical "
                             f"texts (1-in-281-trillion event) — this run's numbering may "
                             f"be unstable until the campaigns' texts diverge further")
-        seen_ids[campaign_id] = canonical_text
 
         for idx in cluster:
             if overlap_owner.get(idx, ci) != ci:
                 continue   # resolved to a different cluster (opt-in only)
             idx_to_campaign[idx] = {
                 'campaign_id': campaign_id,
-                'campaign_size': len(cluster),
                 'campaign_canonical': canonical_text,
             }
 
+    # len(cluster) counts members that ended up in another cluster, so the raw
+    # figure overstates a campaign; store what it actually holds.
+    final_sizes = collections.Counter(info['campaign_id'] for info in idx_to_campaign.values())
+    for info in idx_to_campaign.values():
+        info['campaign_size'] = final_sizes[info['campaign_id']]
+
     if resolve_overlaps:
-        # len(cluster) counts members that ended up in another cluster, so the
-        # raw figure overstates a campaign; store what it actually holds.
-        final_sizes = collections.Counter(info['campaign_id'] for info in idx_to_campaign.values())
-        for info in idx_to_campaign.values():
-            info['campaign_size'] = final_sizes[info['campaign_id']]
         small = sum(1 for n in final_sizes.values() if n < min_campaign_size)
-        logger.info(f"Overlap resolution: {len(overlap_owner)} multi-cluster comment(s) placed by LSA similarity; "
+        logger.info(f"Overlap resolution: {len(overlap_owner)} multi-cluster comment(s) placed; "
                     f"{len(final_sizes)} campaigns remain")
         if small:
             logger.warning(f"{small} campaign(s) now hold fewer than {min_campaign_size} comments after overlap resolution")

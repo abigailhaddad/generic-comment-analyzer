@@ -59,11 +59,11 @@ def main():
     print(f"  Unique (non-campaign) comments: {total-cc:,}  (~{rnd(total-cc):,}, {pct(total-cc, total)}%)")
 
     # form-letter rate WITHIN each stance. A comment is a form-letter member iff
-    # campaign_size > 1 (singletons have campaign_id = NaN).
+    # it has a campaign_id (NaN otherwise).
     from collections import Counter
     def in_campaign(c):
-        sz = c.get('campaign_size')
-        return sz is not None and sz == sz and sz > 1  # NaN-safe
+        cid = c.get('campaign_id')
+        return cid is not None and cid == cid  # NaN-safe
     stance_of = {c.get('id'): gr.comment_position(c) for c in comments}
     by = {'Oppose': [0, 0], 'Support': [0, 0], 'Unclear': [0, 0]}  # [in_campaign, total]
     for c in comments:

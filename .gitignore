@@ -116,4 +116,3 @@ regulations/*/old_data/
 # CSVs are all local-only. They hold commenter text and the repo is public.
 regulations/*/appendix_*
 regulations/*/appendix.html
-

@@ -224,17 +224,16 @@ campaign. Two things it handles less well, which is what the optional latent-sem
 TF-IDF followed by a truncated SVD) tools in `lsa_similarity.py` are for:
 
 - A comment can land in more than one raw cluster. By default it goes to whichever cluster is
-  processed last, and a campaign's stored `campaign_size` counts members that ended up elsewhere.
+  processed last.
 - One letter often shows up as several campaigns, because variants differ word for word (a
   different opening, a personalised paragraph).
 
-Both options below are **off by default**. With them off, a comment gets no new keys and
-`campaign_id`, `campaign_size` and the family fields come out exactly as before. They are set in the
-`campaigns:` block of `analyzer_config.yaml`:
+Both options below are **off by default**. With them off, campaigns are built without LSA and a
+comment gets no new keys. They are set in the `campaigns:` block of `analyzer_config.yaml`:
 
 ```yaml
 campaigns:
-  resolve_overlaps: true   # settle multi-cluster comments; store the true campaign_size
+  resolve_overlaps: true   # settle multi-cluster comments; by best match
   letters: true            # add letter_id / letter_label: campaigns that are the same letter
   letters_threshold: 0.9   # cosine of campaign centres above which campaigns merge (default 0.9)
   lsa_k: 200               # SVD dimensions (default 200)
@@ -242,8 +241,7 @@ campaigns:
 
 - **`resolve_overlaps`** gives a multi-cluster comment to the cluster whose canonical text it
   matches best word for word. LSA similarity only breaks near-ties; on its own it was no more
-  reliable than the default rule at picking the better match. `campaign_size` becomes the number
-  of comments the campaign actually holds. `campaign_id` is unchanged.
+  reliable than the default rule at picking the better match. `campaign_id` is unchanged.
 - **`letters`** groups campaigns whose LSA centres are close (average linkage, so a chain of
   similar campaigns does not merge its unrelated ends) and tags every member with `letter_id` (the
   id of the group's largest campaign) and `letter_label`. It never changes campaign or family
@@ -251,6 +249,16 @@ campaigns:
 
 If a corpus is too small or too uniform to fit a subspace, the pipeline logs a warning and falls
 back to the default behaviour instead of failing.
+
+### Personalized letters, IDs and sizes
+
+- **`sweep_orphans`** (same `campaigns:` block, **on by default**) adds a comment to an existing
+  campaign when it contains most of that campaign's letter plus the writer's own text. It raises
+  campaign counts and never creates, removes or splits a campaign. Set it to `false` to turn it off, as
+  `omb-financial-assistance` does.
+- `campaign_id` is computed from the campaign's most common text, so it stays the same between runs
+  unless that text changes.
+- `campaign_size` is the number of comments the campaign holds.
 
 ### Campaign map
 
