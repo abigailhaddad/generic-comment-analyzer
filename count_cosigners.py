@@ -22,7 +22,7 @@ From Python:
     from count_cosigners import annotate_comments
     annotate_comments(comments, config)  # config: the regulation's `second_pass` section
 
-Needs litellm, pydantic, pymupdf (PDF), python-docx (Word) and an API key for the chosen model
+Needs litellm, tenacity, pydantic, pymupdf (PDF), python-docx (Word) and an API key for the chosen model
 (OPENAI_API_KEY by default, read from the environment or .env).
 
 The model lists the signatories; this script checks each name against the document, merges
@@ -339,7 +339,17 @@ _GROUP_DESCRIPTION = re.compile(
 )
 
 
-_OFFICE_TITLE = re.compile(r"^(?:the )?(?:office of the )?attorneys? general (?:of|for)\b")
+_OFFICE_TITLE = re.compile(r"^(?:the )?(?:office of the )?attorneys? general(?: (?:of|for)\b|$)")
+
+_STATES = {name.lower(): code for code, name in (pair.split(":") for pair in (
+    "AL:Alabama,AK:Alaska,AZ:Arizona,AR:Arkansas,CA:California,CO:Colorado,CT:Connecticut,DE:Delaware,"
+    "DC:District of Columbia,FL:Florida,GA:Georgia,HI:Hawaii,ID:Idaho,IL:Illinois,IN:Indiana,IA:Iowa,KS:Kansas,"
+    "KY:Kentucky,LA:Louisiana,ME:Maine,MD:Maryland,MA:Massachusetts,MI:Michigan,MN:Minnesota,MS:Mississippi,"
+    "MO:Missouri,MT:Montana,NE:Nebraska,NV:Nevada,NH:New Hampshire,NJ:New Jersey,NM:New Mexico,NY:New York,"
+    "NC:North Carolina,ND:North Dakota,OH:Ohio,OK:Oklahoma,OR:Oregon,PA:Pennsylvania,PR:Puerto Rico,"
+    "RI:Rhode Island,SC:South Carolina,SD:South Dakota,TN:Tennessee,TX:Texas,UT:Utah,VT:Vermont,VA:Virginia,"
+    "WA:Washington,WV:West Virginia,WI:Wisconsin,WY:Wyoming").split(","))}
+_LOCAL_GOVERNMENT = re.compile(r"\b(?:city|county|town|township|village|borough) of\b")
 
 
 def _name_key(signer: Signer) -> str:
@@ -351,6 +361,37 @@ def _name_key(signer: Signer) -> str:
         name = re.sub(r",? (?:inc|llc|llp|ltd|incorporated)\b\.?\s*$", "", name.strip())
     key = _normalize(name)
     return key[4:] if key.startswith("the ") else key
+
+
+def _state(value: str) -> str:
+    """"IL" for "Illinois" or "IL", else empty."""
+    value = value.strip(" .")
+    return value if value in _STATES.values() else _STATES.get(value.lower(), "")
+
+
+def _split_state(signer: Signer) -> tuple:
+    """("city of chicago", "IL") for "City of Chicago, Illinois", or for "City of Chicago" with that affiliation."""
+    name, comma, last = signer.name.rpartition(",")
+    if comma and _state(last):
+        return _name_key(signer.model_copy(update={"name": name})), _state(last)
+    return _name_key(signer), _state(signer.affiliation)
+
+
+def _merge_places(signers: List[Signer]) -> List[Signer]:
+    """Drop repeats of an organization written with and without its state."""
+    split = [_split_state(s) if s.kind == "organization" else ("", "") for s in signers]
+    kept, seen = [], set()
+    for signer, (name, state) in zip(signers, split):
+        if name and not state and _LOCAL_GOVERNMENT.search(name):
+            # "City of Chicago" is "City of Chicago, Illinois" if that is the only Chicago listed.
+            states = {other for same, other in split if same == name and other}
+            state = states.pop() if len(states) == 1 else ""
+        if name and state:
+            if (name, state) in seen:
+                continue
+            seen.add((name, state))
+        kept.append(signer)
+    return kept
 
 
 def _middle_initials(key: str):
@@ -430,7 +471,7 @@ def _merge(signers: List[Signer]) -> List[Signer]:
         if not (s.kind == "organization" and s.name.strip().isupper() and _name_key(s) in spelled_out)
     ]
 
-    return _resolve_organizations(merged)
+    return _resolve_organizations(_merge_places(merged))
 
 
 def _person(name: str, affiliation: str = "") -> Signer:
@@ -470,14 +511,58 @@ def _resolve_organizations(signers: List[Signer]) -> List[Signer]:
     ]
 
 
-def _stated_total(results: List[Extraction], haystack: str) -> int:
+_SMALL_NUMBERS = {word: value for value, word in enumerate(
+    "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen "
+    "sixteen seventeen eighteen nineteen".split())}
+_TENS = {word: value * 10 for value, word in enumerate(
+    "twenty thirty forty fifty sixty seventy eighty ninety".split(), 2)}
+
+
+def _numbers(text: str) -> List[tuple]:
+    """(value, the two words after it) for each number: "42", "1,200", "forty-two", "one hundred and six"."""
+    words = re.findall(r"\d+(?:,\d{3})+(?!\d)|\w+", text.lower())
+    found, i = [], 0
+    while i < len(words):
+        if words[i][0].isdigit():
+            digits = words[i].replace(",", "")
+            i += 1
+            if digits.isdecimal():
+                found.append((int(digits), words[i:i + 2]))
+            continue
+        value, start = 0, i
+        while i < len(words):
+            if words[i] in _SMALL_NUMBERS:
+                value += _SMALL_NUMBERS[words[i]]
+            elif words[i] in _TENS:
+                value += _TENS[words[i]]
+            elif words[i] == "hundred" and value:
+                value *= 100
+            elif not (words[i] == "and" and words[i - 1] == "hundred" and i > start
+                      and words[i + 1:i + 2] and (words[i + 1] in _SMALL_NUMBERS or words[i + 1] in _TENS)):
+                break
+            i += 1
+        if i > start:
+            found.append((value, words[i:i + 2]))
+        else:
+            i += 1
+    return found
+
+
+def _stated_total(results: List[Extraction], haystack: str, signers: List[Signer]) -> int:
     """The largest total the letter states about itself, ignoring any the text does not support."""
     totals = [0]
     for result in results:
         quote = _normalize(result.stated_total_quote)
-        number = str(result.stated_total)
-        if result.stated_total > 1 and quote and quote in haystack and number in quote.replace(" ", ""):
-            totals.append(result.stated_total)
+        if result.stated_total <= 1 or not quote or quote not in haystack:
+            continue
+        following = [after for value, after in _numbers(result.stated_total_quote) if value == result.stated_total]
+        if not following:
+            continue
+        total = result.stated_total
+        if any({"other", "others", "additional"} & set(after) for after in following):
+            # "A, B and 40 others" is 42: the number leaves out the names beside it.
+            total += sum(f" {_normalize(s.name)} " in f" {quote} " for s in signers)
+        totals.append(total)
     return max(totals)
 
 
@@ -510,7 +595,7 @@ def find_signers(text: str, model: str = DEFAULT_MODEL, submitter: str = "", org
             kept = _review(doubtful, text, model)
             signers = [s for s in signers if s not in doubtful or s in kept]
     # A letter can state more signers than it prints (the list is elsewhere, or "and 500 others").
-    total = max(len(signers), _stated_total(results, haystack))
+    total = max(len(signers), _stated_total(results, haystack, signers))
     return (total if total >= 2 else 0), signers
 
 
