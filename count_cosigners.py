@@ -11,15 +11,23 @@ Usage:
     python count_cosigners.py letter.docx --model gpt-5.4-mini
     python count_cosigners.py - < comment.txt
 
+Optionally, input can be handled the way the pipeline and verify_stances.py handle it:
+    python count_cosigners.py --pipeline --body comment.txt attachment_1.pdf attachment_2.docx
+    python count_cosigners.py --parquet full_run.parquet --config analyzer_config.yaml --output counted.parquet
+
 From Python:
     from count_cosigners import count_cosigners
     n = count_cosigners(text)
+
+    from count_cosigners import annotate_comments
+    annotate_comments(comments, config)  # config: the regulation's `second_pass` section
 
 Needs litellm, pydantic, pymupdf (PDF), python-docx (Word) and an API key for the chosen model
 (OPENAI_API_KEY by default, read from the environment or .env).
 
 The model lists the signatories; this script checks each name against the document, merges
-repeats and does the counting. Nothing else in the repository is imported.
+repeats and does the counting. Nothing else in the repository is imported, except that
+--pipeline reads files with attachment_utils.py so they are extracted exactly as the pipeline does.
 """
 
 import argparse
@@ -30,6 +38,8 @@ import os
 import re
 import sys
 import unicodedata
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from typing import List, Literal
 
 from pydantic import BaseModel
@@ -251,9 +261,9 @@ def _ask(part: str, context: str, model: str) -> List[Extraction]:
     return [Extraction.model_validate(json.loads(choice.message.content))]
 
 
-def _extract(text: str, model: str) -> List[Extraction]:
+def _extract(text: str, model: str, note: str = "") -> List[Extraction]:
     if len(text) <= SINGLE_PASS_CHARS:
-        return _ask(text, "", model)
+        return _ask(text, note, model)
     results = []
     for number, part in enumerate(_split(text, CHUNK_CHARS, OVERLAP_CHARS)):
         context = ""
@@ -263,7 +273,7 @@ def _extract(text: str, model: str) -> List[Extraction]:
             if results[-1].list_continues:
                 context += "The previous part ended in the middle of a list of signatories.\n"
             context += "\n"
-        results += _ask(part, context, model)
+        results += _ask(part, note + context, model)
     return results
 
 
@@ -471,11 +481,16 @@ def _stated_total(results: List[Extraction], haystack: str) -> int:
     return max(totals)
 
 
-def find_signers(text: str, model: str = DEFAULT_MODEL):
+def find_signers(text: str, model: str = DEFAULT_MODEL, submitter: str = "", organization: str = ""):
     """(count, signatories): the count as printed, and the signatories it was based on."""
     if not text or not text.strip():
         raise ValueError("no text to read")
-    results = _extract(text, model)
+    # Context for the model, not part of the document: a name appearing only here is not counted.
+    fields = [f"{label}: {value}" for label, value in
+              (("Submitter", submitter), ("Organization", organization)) if isinstance(value, str) and value.strip()]
+    note = ("Who uploaded it, from the submission form. Others may have signed too:\n"
+            + "\n".join(fields) + "\n\n") if fields else ""
+    results = _extract(text, model, note)
     haystack = _normalize(text)
     words = set(haystack.split())
     found = [s for result in results for s in result.signers]
@@ -504,11 +519,151 @@ def count_cosigners(text: str, model: str = DEFAULT_MODEL) -> int:
     return find_signers(text, model)[0]
 
 
+# --- Handling input as the pipeline and verify_stances.py do ------------------------------------
+
+# verify_stances.py shows its model only the start and end of very long comments.
+_PIPELINE_HEAD_CHARS = 15_000
+_PIPELINE_TAIL_CHARS = 45_000
+
+
+def truncate_like_pipeline(text: str) -> str:
+    if len(text) <= _PIPELINE_HEAD_CHARS + _PIPELINE_TAIL_CHARS:
+        return text
+    return (text[:_PIPELINE_HEAD_CHARS] + "\n\n[...TRUNCATED FOR LENGTH...]\n\n"
+            + text[-_PIPELINE_TAIL_CHARS:])
+
+
+def pipeline_text(body: str = "", attachments=()) -> str:
+    """One comment's `text` as pipeline.py assembles it, from its body and local attachment files.
+
+    Uses the repository's attachment_utils.py: one format per document (.docx before .pdf), and
+    Word tables after the paragraphs.
+    """
+    from attachment_utils import extract_text_from_file, group_attachments
+
+    parts = []
+    for group in group_attachments([(path, os.path.basename(path)) for path in attachments]):
+        for path, _ in group:
+            is_image = os.path.splitext(path)[1].lower() in {".png", ".jpg", ".jpeg", ".gif", ".webp"}
+            text = extract_text_from_file(path, use_gemini=is_image)
+            if text and text.strip():
+                parts.append(text.strip())
+                break
+        else:
+            logger.warning("no text from %s", ", ".join(name for _, name in group))
+    attached = "\n\n--- ATTACHMENT ---\n\n".join(parts)
+    body = body.strip()
+    if body and attached:
+        return f"{body}\n\n--- ATTACHMENT CONTENT ---\n{attached}"
+    return body or attached
+
+
+def _passes_screen(text: str, patterns: list) -> bool:
+    """verify_stances.py's screen: a configured phrase, or a short line that appears twice."""
+    if any(pattern.search(text) for pattern in patterns):
+        return True
+    lines = [re.sub(r"[ \t]+", " ", line).strip().lower() for line in text.splitlines()]
+    counts = Counter(line for line in lines if 4 <= len(line) <= 60 and not line.isdigit())
+    return any(count >= 2 for count in counts.values())
+
+
+def annotate_comments(comments: list, config: dict = None, model: str = None, max_workers: int = None,
+                      full_text: bool = False, form_fields: bool = False) -> list:
+    """Count co-signers for pipeline comment records, in place, in place of verify_stances.py's step.
+
+    `config` is the `second_pass` section of analyzer_config.yaml. As there, only comments passing
+    the screen are checked, and nothing happens if it has no `cosigner_span`. Without a config every
+    comment is checked. Each checked record's `analysis` gets the same fields, where
+    `cosigner_count` is 1 for a single author. `full_text` reads long comments whole instead of
+    truncating them. Unlike verify_stances.py, a comment whose call fails is left unchecked, and the
+    submitter and organization fields are sent only with `form_fields`: on the hand-coded letters they
+    led the model to miss a co-author.
+    """
+    settings = config or {}
+    patterns = None
+    if config is not None:
+        span = config.get("cosigner_span")
+        if span is None:
+            return comments
+        patterns = [re.compile(p, re.IGNORECASE) for p in span.get("trigger_patterns", [])]
+    model = model or settings.get("model") or DEFAULT_MODEL
+
+    pending = []
+    for comment in comments:
+        analysis = comment.get("analysis")
+        if not isinstance(analysis, dict) or not analysis or analysis.get("cosigner_checked"):
+            continue
+        text = comment.get("text")
+        if not isinstance(text, str) or not text.strip():
+            continue
+        if patterns is None or _passes_screen(text, patterns):
+            pending.append(comment)
+
+    def check(comment):
+        text = comment["text"] if full_text else truncate_like_pipeline(comment["text"])
+        if not form_fields:
+            return find_signers(text, model)
+        return find_signers(text, model, comment.get("submitter"), comment.get("organization"))
+
+    with ThreadPoolExecutor(max_workers or settings.get("max_workers", 8)) as pool:
+        futures = {pool.submit(check, comment): comment for comment in pending}
+        for future in as_completed(futures):
+            comment = futures[future]
+            try:
+                count, signers = future.result()
+            except Exception as error:
+                logger.warning("%s: not counted: %s", comment.get("id"), error)
+                continue
+            comment["analysis"].update(
+                cosigner_checked=True,
+                cosigner_has_flag=count >= 2,
+                cosigner_names=[s.name for s in signers] if count >= 2 else [],
+                cosigner_count=max(count, 1),
+                cosigner_reasoning=f"count_cosigners.py listed {len(signers)} signatories",
+            )
+    logger.info("checked %d comments for co-signers", len(pending))
+    return comments
+
+
+def _annotate_parquet(args, model) -> None:
+    import pandas as pd
+    import yaml
+
+    with open(args.config, encoding="utf-8") as handle:
+        config = (yaml.safe_load(handle) or {}).get("second_pass", {})
+    comments = pd.read_parquet(args.parquet).to_dict("records")
+    annotate_comments(comments, config, model=model, full_text=args.full_text, form_fields=args.form_fields)
+    pd.DataFrame(comments).to_parquet(args.output, index=False)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Print the best guess at a comment's number of co-signers.")
-    parser.add_argument("path", help="a .pdf, .docx or text file, or - for standard input")
+    parser.add_argument("paths", nargs="*", metavar="path",
+                        help="a .pdf, .docx or text file, or - for standard input; "
+                             "with --pipeline, one comment's attachment files")
     parser.add_argument("--model", help=f"any LiteLLM model name (default: $COSIGNER_MODEL or {DEFAULT_MODEL})")
+    group = parser.add_argument_group("pipeline-compatible input (optional)")
+    group.add_argument("--pipeline", action="store_true",
+                       help="assemble and truncate the text as pipeline.py and verify_stances.py do")
+    group.add_argument("--body", help="with --pipeline: a text file holding the comment body")
+    group.add_argument("--submitter", default="", help="with --pipeline: the submitter field")
+    group.add_argument("--organization", default="", help="with --pipeline: the organization field")
+    group.add_argument("--parquet", help="count the comments in a pipeline parquet file; needs --config and --output")
+    group.add_argument("--config", help="with --parquet: the regulation's analyzer_config.yaml")
+    group.add_argument("--output", help="with --parquet: where to write the annotated parquet")
+    group.add_argument("--full-text", action="store_true", help="do not truncate long comments")
+    group.add_argument("--form-fields", action="store_true",
+                       help="with --parquet: also show the model the submitter and organization fields")
     args = parser.parse_args()
+
+    if args.parquet:
+        if args.paths or not (args.config and args.output):
+            parser.error("--parquet needs --config and --output, and no file paths")
+    elif args.pipeline:
+        if not (args.paths or args.body):
+            parser.error("--pipeline needs attachment files, --body, or both")
+    elif len(args.paths) != 1:
+        parser.error("give exactly one file, or - for standard input")
 
     logging.basicConfig(level=logging.WARNING, format="%(levelname)s: %(message)s", stream=sys.stderr)
     try:
@@ -519,7 +674,16 @@ def main() -> int:
     model = args.model or os.getenv("COSIGNER_MODEL") or DEFAULT_MODEL
 
     try:
-        print(count_cosigners(extract_text(args.path, model), model))
+        if args.parquet:
+            _annotate_parquet(args, model)
+        elif args.pipeline:
+            body = extract_text(args.body, model) if args.body else ""
+            text = pipeline_text(body, args.paths)
+            if not args.full_text:
+                text = truncate_like_pipeline(text)
+            print(find_signers(text, model, args.submitter, args.organization)[0])
+        else:
+            print(count_cosigners(extract_text(args.paths[0], model), model))
     except Exception as error:  # nothing on stdout, so a failure is never mistaken for a count
         print(f"error: {error}", file=sys.stderr)
         return 1

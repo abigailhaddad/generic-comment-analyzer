@@ -297,8 +297,8 @@ their campaign instead.
 
 `count_cosigners.py` prints a best guess at the number of co-signers on one comment: 0 for a single
 author or an unsigned comment, otherwise the number of signing people and organizations. It takes
-`.pdf`, `.docx`, plain text, or `-` for standard input, and imports nothing else from this repository.
-It does not replace the pipeline's `cosigner_span` pass, which counts a single author as 1.
+`.pdf`, `.docx`, plain text, or `-` for standard input, and by default imports nothing else from this
+repository. The pipeline still uses its own `cosigner_span` pass, which counts a single author as 1.
 
 ```bash
 python count_cosigners.py letter.pdf
@@ -310,6 +310,32 @@ From Python: `from count_cosigners import count_cosigners`. A language model lis
 (through LiteLLM; `OPENAI_API_KEY` by default), and the script checks each name against the text,
 merges repeats and counts. Legacy `.doc` is not supported, and a signature pasted as an image onto a
 page that also has text is not read.
+
+### Pipeline-compatible mode (optional)
+
+Handles input the way `pipeline.py` and `verify_stances.py` do, so their co-signer step could call it.
+
+```bash
+python count_cosigners.py --pipeline --body comment.txt attachment_1.pdf attachment_2.docx
+python count_cosigners.py --parquet full_run.parquet --config analyzer_config.yaml --output counted.parquet
+```
+
+```python
+from count_cosigners import annotate_comments
+annotate_comments(comments, config)  # config: the regulation's `second_pass` section
+```
+
+- Text is assembled with `attachment_utils.py`, and the middle of comments over 60,000 characters is
+  skipped. `--full-text` reads everything.
+- Only comments passing the original screen (`cosigner_span.trigger_patterns`, or a repeated short
+  line) are checked, and comments already marked `cosigner_checked` are left alone.
+- It writes the same `analysis` fields, with `cosigner_count` 1 for a single author. `--parquet` and
+  `annotate_comments` follow that; `--pipeline` prints 0, like the rest of the command line.
+- Two differences: a comment whose model call fails is left unchecked so it can be retried, and the
+  submitter and organization fields are not sent unless asked for (`--form-fields`, or `--submitter`
+  and `--organization` with `--pipeline`). Sending them made the model miss a co-author.
+
+On the hand-coded comments this mode matched 23 to 25 of 25 across runs.
 
 ### Hand-coded check
 
